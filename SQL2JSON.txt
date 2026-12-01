@@ -1,0 +1,19 @@
+SELECT '{' + STRING_AGG(
+    '"' + STRING_ESCAPE(CodeType, 'json') + '":' + CodeJson,
+    ','
+) + '}' AS JsonResult
+FROM
+(
+    SELECT
+        CodeType,
+        '{' + STRING_AGG(
+            CAST(
+                '"' + CAST(Code AS VARCHAR(10)) + '":"' +
+                STRING_ESCAPE(CodeTranslation, 'json') + '"'
+                AS NVARCHAR(MAX)
+            ),
+            ','
+        ) + '}' AS CodeJson
+    FROM SystemCodes
+    GROUP BY CodeType
+) AS Lookups;
